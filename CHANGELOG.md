@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-11
+
 ### Changed
 
 - The packaged Obsidian syntax follows the reading observed in Obsidian 1.15.0, and every

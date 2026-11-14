@@ -14,16 +14,16 @@ Before checking a text, a tool must locate the constructs of the text, such as i
 
 ### Motivation
 
-Three tools currently detect the regions of a Markdown document on their own: Hermeneia, Anagraphe, and the glossary checker of Geonexus that becomes Onomasia. Two limitations follow:
+Three tools currently detect the regions of a Markdown document on their own: Hermeneia, Anagraphe, and the glossary checker of Geonexus, since replaced by Onomasia. Two limitations follow:
 
 - each tool detects inline mathematics with its own regular expression, and the three expressions disagree on edge cases, so the checks of one note read different formulas;
 - correcting one detector repairs one tool only.
 
-Merismos removes both limitations, since one library defines the regions for every consumer. Its grammar lives in syntax files, so a consumer changes a dialect without code. Its conformance cases fix the reading of the edge cases met so far, each to be confirmed in Obsidian.
+Merismos removes both limitations, since one library defines the regions for every consumer. Its grammar lives in syntax files, so a consumer changes a dialect without code. Its conformance cases fix the reading of the edge cases met so far, each confirmed in Obsidian 1.15.0.
 
 ### Status
 
-Pre-alpha. The package segments the four shipped source types. Its [conformance cases for Markdown](specs/conformance/markdown.yml) await their observation in Obsidian. The [segmentation decision](docs/adr/segmentation-contract.md) is accepted.
+Pre-alpha. The package segments the four shipped source types. Its [conformance cases for Markdown](specs/conformance/markdown.yml) record their observation in Obsidian 1.15.0. The [segmentation decision](docs/adr/segmentation-contract.md) is accepted.
 
 ---
 
