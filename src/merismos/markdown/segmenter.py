@@ -5,7 +5,7 @@ The text of a run joins its lines with a line break, and every offset of the run
 the source through the start of its line. Each region then receives as gaps the container
 prefixes that its content crosses, among the prefixes of its own containers.
 
-A consumer keeping a block parser of its own, such as Hermeneia, passes the spans of the lines
+A consumer keeping a block parser of its own, such as a linter, passes the spans of the lines
 of one paragraph to `MarkdownSegmenter.inline_regions`, and receives the inline regions of that
 paragraph with source offsets. The text between two consecutive spans, after the line ending,
 then stands for the container prefixes.
