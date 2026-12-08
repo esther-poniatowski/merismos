@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The case `display-math-blank-lines-around` holds a neutral formula instead of a symbol from
+  the notation of a consumer. The formula keeps its length, so the regions of the case and the
+  syntax stay the same.
+
 ## [0.1.0] - 2026-11-11
 
 ### Changed
