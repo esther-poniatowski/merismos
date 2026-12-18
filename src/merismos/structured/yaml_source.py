@@ -79,20 +79,6 @@ class YamlSyntax:
     comment_exclusions: tuple[re.Pattern[str], ...]
 
 
-def parse_yaml_syntax(name: str, fields: Fields) -> YamlSyntax:
-    """Parse the body of a YAML syntax file, rejecting unknown keys."""
-    del name  # The YAML syntax has no construct whose errors would cite the name.
-    syntax = YamlSyntax(
-        mapping_values=fields.boolean("mapping_values"),
-        sequence_items=fields.boolean("sequence_items"),
-        mapping_keys=fields.boolean("mapping_keys"),
-        comments=fields.boolean("comments"),
-        comment_exclusions=fields.patterns("comment_exclusions"),
-    )
-    fields.finish()
-    return syntax
-
-
 @dataclass(frozen=True)
 class _Place:
     """Place of a node in a source: its pointer, its holding key, its parent and its document."""
@@ -111,6 +97,20 @@ class _Place:
     def item(self, index: int, indent: int) -> "_Place":
         """Place of an item of this sequence, held by the key of the sequence."""
         return _Place(f"{self.pointer}/{index}", self.key, indent, self.document)
+
+
+def parse_yaml_syntax(name: str, fields: Fields) -> YamlSyntax:
+    """Parse the body of a YAML syntax file, rejecting unknown keys."""
+    del name  # The YAML syntax has no construct whose errors would cite the name.
+    syntax = YamlSyntax(
+        mapping_values=fields.boolean("mapping_values"),
+        sequence_items=fields.boolean("sequence_items"),
+        mapping_keys=fields.boolean("mapping_keys"),
+        comments=fields.boolean("comments"),
+        comment_exclusions=fields.patterns("comment_exclusions"),
+    )
+    fields.finish()
+    return syntax
 
 
 class YamlSegmenter(StructuredSegmenter[YamlSyntax]):
