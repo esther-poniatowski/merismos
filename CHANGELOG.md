@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- The attribute `key` of a `yaml-value` region, which gives the text of the key holding the value.
+  A consumer that separates the values by their key no longer parses the source again.
+
 ### Changed
 
 - The case `display-math-blank-lines-around` holds a neutral formula instead of a symbol from

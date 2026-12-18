@@ -1,10 +1,10 @@
 """
 Segmenter of YAML sources: the string scalars and the comments of every document.
 
-A region of a string scalar carries its decoded value with its pieces, and three attributes: the
-JSON Pointer of the scalar in its document, its style, and the index of its document. The syntax
-selects the roles of the scalars to extract: values of mappings, items of sequences, keys of
-mappings, and comments.
+A region of a string scalar carries its decoded value with its pieces, and four attributes: the
+JSON Pointer of the scalar in its document, the key holding the scalar, its style, and the index
+of its document. The syntax selects the roles of the scalars to extract: values of mappings, items
+of sequences, keys of mappings, and comments.
 
 Classes
 -------
@@ -20,7 +20,7 @@ parse_yaml_syntax(name, fields) -> YamlSyntax
 """
 
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import re
 
 import yaml
@@ -93,10 +93,24 @@ def parse_yaml_syntax(name: str, fields: Fields) -> YamlSyntax:
     return syntax
 
 
-def _pointer_token(key: yaml.Node) -> str:
-    """Escape a key as a token of a JSON Pointer."""
-    text = key.value if isinstance(key, yaml.ScalarNode) else "?"
-    return str(text).replace("~", "~0").replace("/", "~1")
+@dataclass(frozen=True)
+class _Place:
+    """Place of a node in a source: its pointer, its holding key, its parent and its document."""
+
+    pointer: str
+    key: str | None
+    parent_indent: int
+    document: int
+
+    def value(self, key: yaml.Node, indent: int) -> "_Place":
+        """Place of the value that a key of this mapping holds."""
+        text = str(key.value) if isinstance(key, yaml.ScalarNode) else None
+        token = "?" if text is None else text.replace("~", "~0").replace("/", "~1")
+        return _Place(f"{self.pointer}/{token}", text, indent, self.document)
+
+    def item(self, index: int, indent: int) -> "_Place":
+        """Place of an item of this sequence, held by the key of the sequence."""
+        return _Place(f"{self.pointer}/{index}", self.key, indent, self.document)
 
 
 class YamlSegmenter(StructuredSegmenter[YamlSyntax]):
@@ -134,7 +148,7 @@ class YamlSegmenter(StructuredSegmenter[YamlSyntax]):
         walk = _Walk(self._syntax, source, scalars)
         for index, root in enumerate(documents):
             if root is not None:
-                walk.node(root, "", -1, "value", index)
+                walk.node(root, _Place("", None, -1, index), "value")
         regions = walk.regions
         if self._syntax.comments:
             regions.extend(_comments(source, scalars, self._syntax.comment_exclusions))
@@ -162,37 +176,34 @@ class _Walk:
             "key": self._syntax.mapping_keys,
         }[role]
 
-    def node(
-        self, node: yaml.Node, pointer: str, parent_indent: int, role: str, document: int
-    ) -> None:
+    def node(self, node: yaml.Node, place: _Place, role: str) -> None:
         """Visit a node once, an alias reaching the same node again adding nothing."""
         if id(node) in self._seen:
             return
         self._seen.add(id(node))
         if isinstance(node, yaml.ScalarNode):
             if node.tag == STRING_TAG and self._selected(role):
-                self.regions.append(self._scalar(node, pointer, parent_indent, document))
+                self.regions.append(self._scalar(node, place))
         elif isinstance(node, yaml.MappingNode):
             indent = node.start_mark.column
             for key, value in node.value:
-                self.node(key, pointer, indent, "key", document)
-                self.node(value, f"{pointer}/{_pointer_token(key)}", indent, "value", document)
+                self.node(key, replace(place, parent_indent=indent), "key")
+                self.node(value, place.value(key, indent), "value")
         elif isinstance(node, yaml.SequenceNode):
             indent = node.start_mark.column
             for index, item in enumerate(node.value):
-                self.node(item, f"{pointer}/{index}", indent, "item", document)
+                self.node(item, place.item(index, indent), "item")
 
-    def _scalar(
-        self, node: yaml.ScalarNode, pointer: str, parent_indent: int, document: int
-    ) -> Region:
+    def _scalar(self, node: yaml.ScalarNode, place: _Place) -> Region:
         """Build the region of a string scalar, with its decoded value and pieces."""
         end = node.end_mark.index
         start = self._starts.get(end, node.start_mark.index)
-        traced = self._decoder.decode(node.style, start, end, parent_indent)
+        traced = self._decoder.decode(node.style, start, end, place.parent_indent)
         attributes: dict[str, AttributeValue] = {
-            "pointer": pointer,
+            "pointer": place.pointer,
+            "key": place.key,
             "style": STYLE_NAMES[node.style],
-            "document": document,
+            "document": place.document,
         }
         return Region(
             kinds.YAML_VALUE,

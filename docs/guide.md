@@ -57,7 +57,7 @@ A region of a structured source carries a decoded string instead of a content. I
 
 ```python
 for region in segment(yaml_text, "yaml").select(["yaml-value"]):
-    if region.attributes["pointer"].endswith("/gloss"):
+    if region.attributes["key"] == "gloss":
         offset = region.string.to_source(0)
 ```
 

@@ -96,7 +96,7 @@ Merismos extracts the prose strings of the three other source types. These regio
 
 | Source type | Kind | Construct | Value | Attributes |
 | --- | --- | --- | --- | --- |
-| `yaml` | `yaml-value` | a string scalar of any style, without its anchor and its tag | the string, as YAML decodes it | `pointer`: the JSON Pointer of the scalar, or of its mapping for a key; `style`: `plain`, `single-quoted`, `double-quoted`, `literal` or `folded`; `document`: the index of its document |
+| `yaml` | `yaml-value` | a string scalar of any style, without its anchor and its tag | the string, as YAML decodes it | `pointer`: the JSON Pointer of the scalar, or of its mapping for a key; `key`: the text of the key holding that node, which is the key of the sequence for an item, and none at the root of a document or under a key that is no scalar; `style`: `plain`, `single-quoted`, `double-quoted`, `literal` or `folded`; `document`: the index of its document |
 | `yaml` | `yaml-comment` | a comment | the text after `#`, its leading spaces included | none |
 | `python` | `python-docstring` | the string literal documenting a module, a class or a function | the string, dedented as the syntax states | `owner`: `module`, `class` or `function`; `name`: the qualified name of the owner as `__qualname__` writes it, empty for a module |
 | `python` | `python-comment` | a comment | the text after `#`, its leading spaces included | none |

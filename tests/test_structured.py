@@ -78,13 +78,31 @@ def test_yaml_escape_maps_to_its_backslash() -> None:
     assert text[region.string.to_source(2)] == "y"
 
 
-def test_yaml_attributes_name_the_pointer_style_and_document() -> None:
+def test_yaml_attributes_name_the_pointer_key_style_and_document() -> None:
     text = "a/b:\n  c~d: 'x'\n---\n- y\n"
     regions = segment(text, "yaml").regions
     assert [dict(region.attributes) for region in regions] == [
-        {"pointer": "/a~1b/c~0d", "style": "single-quoted", "document": 0},
-        {"pointer": "/0", "style": "plain", "document": 1},
+        {"pointer": "/a~1b/c~0d", "key": "c~d", "style": "single-quoted", "document": 0},
+        {"pointer": "/0", "key": None, "style": "plain", "document": 1},
     ]
+
+
+@pytest.mark.parametrize(
+    ("text", "key"),
+    [
+        ("a: {b: x}\n", "b"),
+        ("a: [[x]]\n", "a"),
+        ("a:\n  - b: x\n", "b"),
+        ("'0': x\n", "0"),
+        ("1: x\n", "1"),
+        ("? [1, 2]\n: x\n", None),
+        ("x\n", None),
+    ],
+    ids=["nested", "sequence", "mapping-in-sequence", "digit", "integer", "no-scalar", "root"],
+)
+def test_yaml_value_names_its_holding_key(text: str, key: str | None) -> None:
+    (region,) = segment(text, "yaml").select(["yaml-value"])
+    assert region.attributes["key"] == key
 
 
 def test_yaml_non_string_scalars_are_left_out() -> None:
